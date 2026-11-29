@@ -47,7 +47,7 @@
         "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
         "required": false,
         "params": {
-          "tokenAddress": null,
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9UNtCZ5T3bSV1dg5fw",
           "owner": {
             "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ"
           },
@@ -56,10 +56,17 @@
             "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
             "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
           },
+          "externalReference": {
+            "kind": "Cis8",
+            "namespace": "eip155:11155111",
+            "keyType": "secp256k1-uncompressed",
+            "publicKey": "045c7a695c50f8aba0a547130b0f6920925105e587f8286d90e2b3e37ca97905fdcdc9a06c5557b1647281d51e8253a9f69420a672979bdb8506c24eadf6a98ebf",
+            "contractAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
           "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
           "verification": {
             "service": "Concordium Agent Registry",
-            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9UNtCZ5T3bSV1dg5fw",
             "mcp": "https://agent-registry-mcp.concordium.com/mcp",
             "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
           }
@@ -71,5 +78,11 @@
     "organization": "Riza",
     "url": "https://github.com/niigakiriza/autonomous-listings-desk"
   },
-  "documentationUrl": "https://github.com/niigakiriza/autonomous-listings-desk"
+  "documentationUrl": "https://github.com/niigakiriza/autonomous-listings-desk",
+  "registrations": [
+    {
+      "agentId": 1562,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
 }
