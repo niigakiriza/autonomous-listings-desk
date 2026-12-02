@@ -1,0 +1,31 @@
+# render.yaml
+# Render Blueprint for the Accountable Listings Desk x402 server.
+# DRAFT, UNTESTED. Written 1 Dec 2026. The Gas turn copies this into the
+# repo root (after the server passes local checks) and pushes it; Riza then
+# creates the service from his own Render account (steps in STATUS.md).
+#
+# Free tier: 750 hours/month, spins down after 15 minutes of inactivity
+# (cold start 30-60 s). The service does not depend on the free tier for
+# correctness; it depends on it only for cost. If Render changes the free
+# tier, the same file deploys on any Node host.
+
+services:
+  - type: web
+    name: accountable-listings-desk
+    env: node
+    plan: free
+    buildCommand: npm ci && npm run build:buyer
+    startCommand: node src/x402-server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: FACILITATOR_URL
+        value: https://ccd-facilitator.fizzl.eu
+      - key: PAY_TO
+        value: 3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ
+      # PRICE_CCD is deliberately NOT an env var: the wire price is fixed
+      # in src/x402-server.js as AssetAmount { amount: "10000", asset: "CCD" }.
+      # TELEGRAPH_PRIVATE_KEY is NOT declared here. Riza sets it in the
+      # Render dashboard himself (Environment tab, secret). It must never
+      # appear in this file, in git, or in any agent message.

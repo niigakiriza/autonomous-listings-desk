@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buy a listing memo - Accountable Listings Desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+label { display: block; margin: 0.6rem 0 0.2rem; font-weight: 600; }
+input, select { width: 100%; padding: 0.5rem; font-size: 1rem; }
+button { padding: 0.6rem 1.2rem; font-size: 1rem; margin: 0.6rem 0.4rem 0.6rem 0; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+#log { background: #111; color: #ddd; padding: 1rem; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; font-size: 0.85rem; }
+#memo { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; word-break: break-word; }
+.step { border: 1px solid #ccc; padding: 1rem; margin: 1rem 0; }
+.warn { color: #8a0000; }
+.ok { color: #005a00; }
+</style>
+</head>
+<body>
+<h1>Buy a listing risk memo</h1>
+<p>Price: <strong>0.01 test CCD</strong> per memo, paid with x402 v2 (native CCD, Concordium testnet, FIZZL facilitator). The payment goes to the desk owner account. The memo is a signed risk assessment of a token listing, produced live by the desk.</p>
+<p class="warn">Use the BUYER account in your Concordium Browser Wallet, not the owner account. The facilitator refuses a payment where the sender is the payee. The buyer account must hold at least 0.01 CCD before you start.</p>
+
+<div class="step">
+<h2>1. What to assess</h2>
+<label for="memoUrl">Memo URL (this server)</label>
+<input id="memoUrl" type="text" value="">
+<label for="token">Token address</label>
+<input id="token" type="text" value="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48">
+<label for="handle">Social handle (for the social-bot check)</label>
+<input id="handle" type="text" value="circle">
+<label for="chain">Chain</label>
+<select id="chain"><option value="ethereum">ethereum</option><option value="bsc">bsc</option></select>
+<p>Default example: USDC on Ethereum, handle "circle". Expected verdict: LIST.</p>
+</div>
+
+<div class="step">
+<h2>2. Connect wallet</h2>
+<button id="connectBtn">Connect Concordium Browser Wallet</button>
+<span id="accountLine"></span>
+<p id="accountWarn" class="warn"></p>
+</div>
+
+<div class="step">
+<h2>3. Fetch the memo (unpaid first)</h2>
+<button id="fetchBtn" disabled>Get payment terms (402)</button>
+<p id="termsLine"></p>
+</div>
+
+<div class="step">
+<h2>4. Prepare the sponsored transaction</h2>
+<button id="prepareBtn" disabled>Prepare (facilitator /prepare)</button>
+<p id="prepareLine"></p>
+<p id="countdown" class="warn"></p>
+</div>
+
+<div class="step">
+<h2>5. Sign and send in your wallet</h2>
+<button id="sendBtn" disabled>Sign and send (wallet popup)</button>
+<p id="sendLine"></p>
+</div>
+
+<div class="step">
+<h2>6. Pay and receive the memo</h2>
+<button id="payBtn" disabled>Pay and get the memo</button>
+<p id="payLine"></p>
+<button id="verifyBtn" disabled>Verify the memo signature</button>
+<p id="verifyLine"></p>
+<button id="receiptBtn" disabled>Download receipt (JSON)</button>
+<button id="resetBtn">Start over</button>
+</div>
+
+<h2>Memo</h2>
+<pre id="memo">No memo yet.</pre>
+
+<h2>Log</h2>
+<pre id="log"></pre>
+
+<script src="./ethers.umd.min.js"></script>
+<script type="module">
+import { detectConcordiumProvider, Transaction, AccountAddress } from "./vendor.js";
+
+const PAY_TO = "3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ";
+const $ = (id) => document.getElementById(id);
+const logEl = $("log");
+let provider = null;
+let account = null;
+let accepts = null;
+let memoUrl = "";
+let prepareAnswer = null;
+let txHash = null;
+let memoResponse = null;
+let countdownTimer = null;
+
+function log(...parts) {
+  const line = parts.map((p) => (typeof p === "string" ? p : JSON.stringify(p, null, 2))).join(" ");
+  logEl.textContent += line + "\n";
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function b64url(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(str) {
+  const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+  const bin = atob(padded);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function memoUrlOf() {
+  const base = $("memoUrl").value.trim().replace(/\/$/, "");
+  const params = new URLSearchParams({
+    token: $("token").value.trim(),
+    handle: $("handle").value.trim(),
+    chain: $("chain").value,
+  });
+  return `${base}/memo?${params.toString()}`;
+}
+function expiryMs(answer) {
+  const e = answer?.expiry;
+  if (typeof e === "number") return e > 1e12 ? e : e * 1000;
+  if (typeof e === "string") return Date.parse(e);
+  return null;
+}
+
+// Default memo URL: this server.
+$("memoUrl").value = window.location.origin;
+
+$("connectBtn").addEventListener("click", async () => {
+  try {
+    provider = await detectConcordiumProvider();
+    if (!provider) throw new Error("No Concordium Browser Wallet detected. Install it and open this page in that browser.");
+    account = await provider.connect();
+    $("accountLine").textContent = `Connected: ${account}`;
+    $("accountLine").className = "ok";
+    if (account === PAY_TO) {
+      $("accountWarn").textContent = "This is the OWNER account. The facilitator refuses a payment where the sender is the payee. Switch to the buyer account in the wallet and reconnect.";
+      $("fetchBtn").disabled = true;
+    } else {
+      $("accountWarn").textContent = "";
+      $("fetchBtn").disabled = false;
+    }
+    log("connected account:", account);
+  } catch (e) {
+    $("accountLine").textContent = `Connect failed: ${e?.message ?? e}`;
+    log("connect failed:", String(e?.message ?? e));
+  }
+});
+
+$("fetchBtn").addEventListener("click", async () => {
+  try {
+    memoUrl = memoUrlOf();
+    const r = await fetch(memoUrl);
+    if (r.status === 402) {
+      // x402 v2 (@x402/express 2.32.0) puts the full PaymentRequired object
+      // (x402Version, accepts, resource) in the PAYMENT-REQUIRED response
+      // header as base64url JSON. The JSON body is only { error }.
+      // Verified against the installed middleware, 2 Dec 2026.
+      const prHeader = r.headers.get("PAYMENT-REQUIRED");
+      let pr = null;
+      if (prHeader) {
+        try { pr = b64urlDecode(prHeader); } catch (e) { log("PAYMENT-REQUIRED header undecodable:", String(e?.message ?? e)); }
+      }
+      const body = pr ?? (await r.json().catch(() => ({})));
+      const list = Array.isArray(body.accepts) ? body.accepts : [body.accepts];
+      accepts = list[0];
+      if (!accepts) throw new Error("402 without any accepts entry");
+      $("termsLine").textContent = `402 received. Price: ${accepts.amount} ${accepts.asset ?? ""} atomic units (0.01 CCD) on ${accepts.network}, pay to ${accepts.payTo}.`;
+      $("termsLine").className = "ok";
+      $("prepareBtn").disabled = false;
+      log("402 accepts:", accepts);
+    } else if (r.status === 200) {
+      $("termsLine").textContent = "The memo came back without payment. This should not happen on a fresh request.";
+      log("unexpected 200 on first fetch:", await r.text());
+    } else {
+      const body = await r.text();
+      $("termsLine").textContent = `Server refused before payment (${r.status}): ${body}`;
+      $("termsLine").className = "warn";
+      log(`fetch refused ${r.status}:`, body);
+    }
+  } catch (e) {
+    $("termsLine").textContent = `Fetch failed: ${e?.message ?? e}`;
+    log("fetch failed:", String(e?.message ?? e));
+  }
+});
+
+$("prepareBtn").addEventListener("click", async () => {
+  try {
+    const r = await fetch("/api/prepare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        paymentRequirements: accepts,
+        sender: account,
+        resource: { url: memoUrl, description: "Signed listing risk memo", mimeType: "application/json" },
+      }),
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`prepare failed (${r.status}): ${JSON.stringify(body)}`);
+    prepareAnswer = body;
+    $("prepareLine").textContent = `Prepared. Send 0.01 CCD to ${PAY_TO}. Memo on the transaction: ${body.memo ?? "(see log)"}.`;
+    $("prepareLine").className = "ok";
+    $("sendBtn").disabled = false;
+    log("prepare answer:", body);
+    const exp = expiryMs(body);
+    if (exp) {
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        const left = Math.round((exp - Date.now()) / 1000);
+        if (left <= 0) {
+          clearInterval(countdownTimer);
+          $("countdown").textContent = "The prepared transaction expired. Start over from step 3.";
+          $("sendBtn").disabled = true;
+        } else {
+          $("countdown").textContent = `Approve the wallet popup within ${left} s, or the prepared transaction expires.`;
+        }
+      }, 1000);
+    }
+  } catch (e) {
+    $("prepareLine").textContent = `Prepare failed: ${e?.message ?? e}`;
+    $("prepareLine").className = "warn";
+    log("prepare failed:", String(e?.message ?? e));
+  }
+});
+
+$("sendBtn").addEventListener("click", async () => {
+  try {
+    const parsed = Transaction.signableFromJSON(prepareAnswer.transaction);
+    txHash = await provider.sendSponsoredTransaction(AccountAddress.fromBase58(account), parsed);
+    clearInterval(countdownTimer);
+    $("countdown").textContent = "";
+    $("sendLine").innerHTML = `Sent. Transaction: <a href="https://testnet.ccdscan.io/transactions/${txHash}" target="_blank" rel="noopener">${txHash}</a>`;
+    $("sendLine").className = "ok";
+    $("payBtn").disabled = false;
+    log("sent transaction:", txHash);
+  } catch (e) {
+    $("sendLine").textContent = `Send failed: ${e?.message ?? e}`;
+    $("sendLine").className = "warn";
+    log("send failed:", String(e?.message ?? e));
+  }
+});
+
+$("payBtn").addEventListener("click", async () => {
+  try {
+    const xPayment = b64url({
+      x402Version: 2,
+      accepted: accepts,
+      payload: { submittedTransaction: { hash: txHash, ticket: prepareAnswer.ticket } },
+    });
+    // The installed middleware reads the PAYMENT-SIGNATURE header only;
+    // X-PAYMENT is ignored by it. The server reads X-PAYMENT for the
+    // settlement receipt, so send both. Verified 2 Dec 2026.
+    const r = await fetch(memoUrl, { headers: { "PAYMENT-SIGNATURE": xPayment, "X-PAYMENT": xPayment } });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`memo failed (${r.status}): ${JSON.stringify(body)}`);
+    memoResponse = body;
+    $("memo").textContent = JSON.stringify(body.memo, null, 2);
+    $("payLine").textContent = `Memo received. Verdict: ${body.memo.verdict}, mean score: ${body.memo.mean_score}, memo_id: ${body.memo.memo_id}. Settlement tx: ${body.payment?.transaction ?? txHash}.`;
+    $("payLine").className = "ok";
+    $("verifyBtn").disabled = false;
+    $("receiptBtn").disabled = false;
+    log("memo response:", body);
+  } catch (e) {
+    $("payLine").textContent = `Pay failed: ${e?.message ?? e}. The transaction is still on chain (${txHash}); keep the receipt and report it.`;
+    $("payLine").className = "warn";
+    log("pay failed:", String(e?.message ?? e));
+  }
+});
+
+$("verifyBtn").addEventListener("click", () => {
+  try {
+    const memo = memoResponse.memo;
+    const recovered = window.ethers.verifyMessage(memo.memo_id, memo.signature);
+    const expected = memo.signer ?? memo.signer_address ?? memo.address ?? null;
+    $("verifyLine").textContent = expected
+      ? `Recovered signer: ${recovered}. Memo signer: ${expected}. ${recovered.toLowerCase() === expected.toLowerCase() ? "MATCH." : "MISMATCH, report it."}`
+      : `Recovered signer: ${recovered}. The memo carries no signer field to compare against; compare it with the desk signer address by hand.`;
+    $("verifyLine").className = "ok";
+    log("verify:", { recovered, expected });
+  } catch (e) {
+    $("verifyLine").textContent = `Verify failed: ${e?.message ?? e}`;
+    log("verify failed:", String(e?.message ?? e));
+  }
+});
+
+$("receiptBtn").addEventListener("click", () => {
+  const receipt = {
+    fetched_at: new Date().toISOString(),
+    memo_url: memoUrl,
+    buyer_account: account,
+    accepts,
+    prepare_answer: prepareAnswer,
+    tx_hash: txHash,
+    memo_response: memoResponse,
+  };
+  const blob = new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `x402-memo-receipt-${memoResponse?.memo?.memo_id ?? "unknown"}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$("resetBtn").addEventListener("click", () => {
+  clearInterval(countdownTimer);
+  accepts = null;
+  prepareAnswer = null;
+  txHash = null;
+  memoResponse = null;
+  $("termsLine").textContent = "";
+  $("prepareLine").textContent = "";
+  $("countdown").textContent = "";
+  $("sendLine").textContent = "";
+  $("payLine").textContent = "";
+  $("verifyLine").textContent = "";
+  $("memo").textContent = "No memo yet.";
+  $("prepareBtn").disabled = true;
+  $("sendBtn").disabled = true;
+  $("payBtn").disabled = true;
+  $("verifyBtn").disabled = true;
+  $("receiptBtn").disabled = true;
+  log("reset");
+});
+
+log("Buyer page ready. Connect the wallet to start.");
+</script>
+</body>
+</html>
