@@ -230,7 +230,10 @@ $("prepareBtn").addEventListener("click", async () => {
 $("sendBtn").addEventListener("click", async () => {
   try {
     const parsed = Transaction.signableFromJSON(prepareAnswer.transaction);
-    txHash = await provider.sendSponsoredTransaction(AccountAddress.fromBase58(account), parsed);
+    // FIX 3 Dec 2026: pass the base58 STRING, not AccountAddress.fromBase58().
+    // The wallet's allowlist check compares strings; the object form never
+    // matches, so Sign always failed "Site is not whitelisted" with no popup.
+    txHash = await provider.sendSponsoredTransaction(account, parsed);
     clearInterval(countdownTimer);
     $("countdown").textContent = "";
     $("sendLine").innerHTML = `Sent. Transaction: <a href="https://testnet.ccdscan.io/transactions/${txHash}" target="_blank" rel="noopener">${txHash}</a>`;
