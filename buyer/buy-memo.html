@@ -277,8 +277,13 @@ $("payBtn").addEventListener("click", async () => {
 $("verifyBtn").addEventListener("click", () => {
   try {
     const memo = memoResponse.memo;
-    const recovered = window.ethers.verifyMessage(memo.memo_id, memo.signature);
-    const expected = memo.signer ?? memo.signer_address ?? memo.address ?? null;
+    // FIX 3 Dec 2026: memo.signature is an OBJECT {scheme, signer, signature},
+    // not a hex string. Pass the hex string to ethers, and read the expected
+    // signer from the signature object when the memo has no top-level signer.
+    const sigObj = memo.signature;
+    const sigHex = typeof sigObj === "string" ? sigObj : (sigObj?.signature ?? sigObj);
+    const recovered = window.ethers.verifyMessage(memo.memo_id, sigHex);
+    const expected = memo.signer ?? memo.signer_address ?? memo.address ?? sigObj?.signer ?? null;
     $("verifyLine").textContent = expected
       ? `Recovered signer: ${recovered}. Memo signer: ${expected}. ${recovered.toLowerCase() === expected.toLowerCase() ? "MATCH." : "MISMATCH, report it."}`
       : `Recovered signer: ${recovered}. The memo carries no signer field to compare against; compare it with the desk signer address by hand.`;
