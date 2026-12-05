@@ -1,1 +1,221 @@
-{"agent":{"agent_wallet":"3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ","card":"https://niigakiriza.github.io/autonomous-listings-desk/.well-known/agent-card.json","card_sha256":"a762b3763fa003b96a492d694ee1114a3d84fb04659429f2428219939450c2e4","desk_signer":"0x48a7e6cd5101Ad63545aec6Dd83dB389B08c5721","owner":"3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ","token_address":"JyP9UNtCZ5T3bSV1dg5fw","token_id":1562},"buyer":"4EZy6N7TaiudTjye7GyztdK3LLTkFkemmo4DvwEMWMUV8PQWGT","log":"Accountable Listings Desk - paid memo audit log (append-only)","network":"ccd:4221332d34e1694168c2a0c0b3fd0f27","notes":["Memo 1 is missing from the live /payments endpoint: the server keeps memos in memory only, and the verify-button-fix redeploy at ~02:48 UTC on 3 Dec restarted the server between the two memos. This file is the durable record. See server-patch-note.md.","Run time for memo 2 is the server log value (32546 ms); the buyer page showed 32485 ms.","Full memo JSONs are on the buyer page tab retained from 3 Dec; the demo recording (Phase 10) shows both memos on screen.","Buyer prepares for UTC 3 Dec: 5 of 5 used. UTC 4 Dec and 5 Dec: 0 used (no paid loop ran those days).","Escrow after the two memos: $4.83 spendable (was $5.00; memo costs $0.04 + $0.03 = $0.07; the remaining $0.10 difference is under investigation, not a blocker)."],"price":"0.01 CCD per memo (10000 microCCD, exact scheme, facilitator-sponsored)","records":[{"at":"2026-12-03T02:40:04Z","chain":"ethereum","cost_test_usdc":0.04,"explorer_tx":"https://ccdexplorer.io/testnet/transaction/d40af0da38db3e2c8c8e23d488c33b2216a7027c0e78ac100ef06ec39b6fb298","facilitator_verified":true,"handle":"circle","mean_score":86,"memo_id":"0x911846c1f5e55583ab76f83cb3cfa28afd4a9e07ecc87509a46c4fb2d43c0a92","n":1,"prepare":"4 of 5 for UTC 3 Dec","run_ms":50619,"score_notes":{"contributor_authenticity":"unknown","holder_concentration":"9,628,290 holders","social_authenticity":"likely_human, bot_score 0"},"scores":{"contract_audit":100,"contributor_authenticity":50,"holder_concentration":100,"sanctions":100,"social_authenticity":80},"settlement_ticket":"11UbX0m9gP1fIeE_ZXL31lcWsf8tyoey","settlement_tx":"d40af0da38db3e2c8c8e23d488c33b2216a7027c0e78ac100ef06ec39b6fb298","token":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","verdict":"LIST","vetoes":[],"x402_memo":"x402r:009057dc6f97d41466858d80919bb7e377621db5120fefb2caaa3b30c3762f37"},{"at":"2026-12-03T02:51:38Z","chain":"bsc","cost_test_usdc":0.03,"explorer_tx":"https://ccdexplorer.io/testnet/transaction/e263a9898a0780234099e9590b3b388e8074fdafedd47d0bf9e5a77195320b2e","facilitator_verified":true,"handle":"GoGoSquidGame","mean_score":74,"memo_id":"0xc5aa7df1e80ca8eab369bc0a894ae51332256cfa6b71f0e8213afb96472fc083","n":2,"prepare":"5 of 5 for UTC 3 Dec","run_ms":32546,"score_notes":{"contract_audit":"VETO: entire supply minted to / held by a single address (critical concentration)","contributor_authenticity":"unknown","holder_concentration":"101,527 holders","social_authenticity":"GoGoSquidGame likely_human"},"scores":{"contract_audit":40,"contributor_authenticity":50,"holder_concentration":100,"sanctions":100,"social_authenticity":80},"settlement_ticket":"CYBTlc01Ns4YXfWS84TTMdKdyNxWg64C","settlement_tx":"e263a9898a0780234099e9590b3b388e8074fdafedd47d0bf9e5a77195320b2e","token":"0x87230146E138d3F296a9a77e497A2A83012e9Bc5","verdict":"DO NOT LIST","vetoes":["contract_audit: entire supply minted to / held by a single address"],"x402_memo":"x402r:57d7c1fe10f59fbadf93340f59c1227805d3693c097778346d42ca6535ff25b7"}],"service":"https://accountable-listings-desk-production.up.railway.app"}
+{
+ "agent": {
+  "agent_wallet": "3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ",
+  "card": "https://niigakiriza.github.io/autonomous-listings-desk/.well-known/agent-card.json",
+  "card_sha256": "a2d0008cfbba1dc2772842358a4ce60d178fcd8f863d64996db2f6744da7bdfd",
+  "desk_signer": "0x48a7e6cd5101Ad63545aec6Dd83dB389B08c5721",
+  "owner": "3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ",
+  "token_address": "JyP9UNtCZ5T3bSV1dg5fw",
+  "token_id": 1562
+ },
+ "buyer": "4EZy6N7TaiudTjye7GyztdK3LLTkFkemmo4DvwEMWMUV8PQWGT",
+ "log": "Accountable Listings Desk - paid memo audit log (append-only)",
+ "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27",
+ "notes": [
+  "Memo 1 is missing from the live /payments endpoint: the server keeps memos in memory only, and the verify-button-fix redeploy at ~02:48 UTC on 3 Dec restarted the server between the two memos. This file is the durable record. See server-patch-note.md.",
+  "Run time for memo 2 is the server log value (32546 ms); the buyer page showed 32485 ms.",
+  "Full memo JSONs are on the buyer page tab retained from 3 Dec; the demo recording (Phase 10) shows both memos on screen.",
+  "Buyer prepares for UTC 3 Dec: 5 of 5 used. UTC 4 Dec: 0 used (no paid loop ran). UTC 5 Dec: 5 of 5 used (probe; see notes below).",
+  "Escrow after the two memos: $4.83 spendable (was $5.00; memo costs $0.04 + $0.03 = $0.07; the remaining $0.10 difference is under investigation, not a blocker).",
+  "Probe memos 3-6 (UTC 5 Dec): USDT, DAI, LINK, WBTC, all LIST, all facilitator-sponsored free (settled_today 4, sponsored_today 4, verified by curl 5 Dec 14:35 WIB). The 3-free-per-day default did not limit us; sponsorship held for all 4, including the 4th payment. Fee-credit test: PASSED (no seller fee on any memo).",
+  "Memo 5 (LINK) is a summary-only record: the /buy page Log reset on reload for memo 6 and the desk has no per-memo endpoint (GET /payments/<id> 404, GET /memo?memo_id= 400), so its full JSON (per-check receipt hashes, latencies, evidence, cost_line, signature value) is unrecoverable. Outcome facts were verified twice (browser task report + desk /payments, curl 5 Dec 14:35 WIB). Missing fields are null, not invented. Full detail lives in work/probe-memo-3-link-summary.json.",
+  "Memo 6 (WBTC) is DEGRADED: only the holders check ran (100, 211,177 holders); the other 5 checks failed on the Telegraph $5/day limit (TELEGRAPH_DAILY_LIMIT_USD: \"Today's asks have cost $4.94; this one ($0.26) would pass the $5 daily limit\"). Its LIST verdict rests on holders only. The limit resets at midnight UTC (07:00 WIB). Do not cite memo 6 as a clean LIST.",
+  "Buyer prepares for UTC 5 Dec: 5 of 5 used (USDT, DAI attempt 1, DAI retry, LINK, WBTC). No more paid memos until the 07:00 WIB reset. The wasted DAI prepare (ticket h1VbO3T33fAOw-iq_ufk23jiswYL5e2K, x402r:5b4ad3b409541c927c8f36122ef9dc49bde9767169e8c44f32820ede0e570d26, nonce 4) expired unused after the first Sign failed on 'Site is not whitelisted'; Riza whitelisted the Railway origin by hand and the retry succeeded.",
+  "Memo 6 x402_memo is null: the x402r id was not recorded in the browser report or the memo JSON, and the desk has no per-memo endpoint to recover it from.",
+  "Escrow after the probe: $4.58 spendable (was $4.83 at 12:18 WIB 5 Dec; probe memo costs account for about $0.13, leaving about $0.12 unexplained, same pattern as the earlier $0.10 gap; not a blocker, guard needs >= $1.56).",
+  "Card: the live card is now the third-pass card (SHA-256 a2d0008c..., 3,960 bytes, pushed 5 Dec 13:07 as commit ce2f720). agent.card_sha256 in this file updated accordingly; the draft value a762b376 was the second-pass card. The on-chain pin still holds the second-pass hash until the third-pass pin lands."
+ ],
+ "price": "0.01 CCD per memo (10000 microCCD, exact scheme, facilitator-sponsored)",
+ "records": [
+  {
+   "at": "2026-12-03T02:40:04Z",
+   "chain": "ethereum",
+   "cost_test_usdc": 0.04,
+   "explorer_tx": "https://ccdexplorer.io/testnet/transaction/d40af0da38db3e2c8c8e23d488c33b2216a7027c0e78ac100ef06ec39b6fb298",
+   "facilitator_verified": true,
+   "handle": "circle",
+   "mean_score": 86,
+   "memo_id": "0x911846c1f5e55583ab76f83cb3cfa28afd4a9e07ecc87509a46c4fb2d43c0a92",
+   "n": 1,
+   "prepare": "4 of 5 for UTC 3 Dec",
+   "run_ms": 50619,
+   "score_notes": {
+    "contributor_authenticity": "unknown",
+    "holder_concentration": "9,628,290 holders",
+    "social_authenticity": "likely_human, bot_score 0"
+   },
+   "scores": {
+    "contract_audit": 100,
+    "contributor_authenticity": 50,
+    "holder_concentration": 100,
+    "sanctions": 100,
+    "social_authenticity": 80
+   },
+   "settlement_ticket": "11UbX0m9gP1fIeE_ZXL31lcWsf8tyoey",
+   "settlement_tx": "d40af0da38db3e2c8c8e23d488c33b2216a7027c0e78ac100ef06ec39b6fb298",
+   "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "verdict": "LIST",
+   "vetoes": [],
+   "x402_memo": "x402r:009057dc6f97d41466858d80919bb7e377621db5120fefb2caaa3b30c3762f37"
+  },
+  {
+   "at": "2026-12-03T02:51:38Z",
+   "chain": "bsc",
+   "cost_test_usdc": 0.03,
+   "explorer_tx": "https://ccdexplorer.io/testnet/transaction/e263a9898a0780234099e9590b3b388e8074fdafedd47d0bf9e5a77195320b2e",
+   "facilitator_verified": true,
+   "handle": "GoGoSquidGame",
+   "mean_score": 74,
+   "memo_id": "0xc5aa7df1e80ca8eab369bc0a894ae51332256cfa6b71f0e8213afb96472fc083",
+   "n": 2,
+   "prepare": "5 of 5 for UTC 3 Dec",
+   "run_ms": 32546,
+   "score_notes": {
+    "contract_audit": "VETO: entire supply minted to / held by a single address (critical concentration)",
+    "contributor_authenticity": "unknown",
+    "holder_concentration": "101,527 holders",
+    "social_authenticity": "GoGoSquidGame likely_human"
+   },
+   "scores": {
+    "contract_audit": 40,
+    "contributor_authenticity": 50,
+    "holder_concentration": 100,
+    "sanctions": 100,
+    "social_authenticity": 80
+   },
+   "settlement_ticket": "CYBTlc01Ns4YXfWS84TTMdKdyNxWg64C",
+   "settlement_tx": "e263a9898a0780234099e9590b3b388e8074fdafedd47d0bf9e5a77195320b2e",
+   "token": "0x87230146E138d3F296a9a77e497A2A83012e9Bc5",
+   "verdict": "DO NOT LIST",
+   "vetoes": [
+    "contract_audit: entire supply minted to / held by a single address"
+   ],
+   "x402_memo": "x402r:57d7c1fe10f59fbadf93340f59c1227805d3693c097778346d42ca6535ff25b7"
+  },
+  {
+   "n": 3,
+   "at": "2026-12-05T07:09:21.225Z",
+   "chain": "ethereum",
+   "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+   "handle": "tether",
+   "verdict": "LIST",
+   "mean_score": 90,
+   "scores": {
+    "contract_audit": 100,
+    "contributor_authenticity": 50,
+    "holder_concentration": 100,
+    "sanctions": 100,
+    "social_authenticity": 100
+   },
+   "score_notes": {
+    "contributor_authenticity": "unknown",
+    "holder_concentration": "17,031,646 holders",
+    "social_authenticity": "bot_score 0"
+   },
+   "vetoes": [],
+   "run_ms": 31676,
+   "cost_test_usdc": 0.04,
+   "settlement_tx": "81539246615ccfb6faeadb265df16267b99926d9d36819c9589f6af3f0c3c83c",
+   "settlement_ticket": "eImSIbU-Of8a-eA-0xlkxJvXJoiAiGcj",
+   "x402_memo": "x402r:9b56d39a49323887a974fc949506a228218422610889cb3aded58b389cf636a5",
+   "explorer_tx": "https://ccdexplorer.io/testnet/transaction/81539246615ccfb6faeadb265df16267b99926d9d36819c9589f6af3f0c3c83c",
+   "facilitator_verified": true,
+   "prepare": "1 of 5 for UTC 5 Dec"
+  },
+  {
+   "n": 4,
+   "at": "2026-12-05T07:23:59.984Z",
+   "chain": "ethereum",
+   "token": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+   "handle": "MakerDAO",
+   "verdict": "LIST",
+   "mean_score": 90,
+   "scores": {
+    "contract_audit": 100,
+    "contributor_authenticity": 50,
+    "holder_concentration": 100,
+    "sanctions": 100,
+    "social_authenticity": 100
+   },
+   "score_notes": {
+    "contributor_authenticity": "unknown",
+    "holder_concentration": "804,787 holders",
+    "social_authenticity": "bot_score 0"
+   },
+   "vetoes": [],
+   "run_ms": 33827,
+   "cost_test_usdc": 0.04,
+   "settlement_tx": "143250d40b6d249e78dd719ba25d997687ba5ca5177007a8bca08a649517393f",
+   "settlement_ticket": "vMldDAHhVuaVHY13xId6rUKNBOG0OvIP",
+   "x402_memo": "x402r:8b45203e05321e4f2922f024b4bf81cc5e3055049eab4c4b7a5e15c0c89eaf31",
+   "explorer_tx": "https://ccdexplorer.io/testnet/transaction/143250d40b6d249e78dd719ba25d997687ba5ca5177007a8bca08a649517393f",
+   "facilitator_verified": true,
+   "prepare": "3 of 5 for UTC 5 Dec (retry; attempt 1 wasted on the whitelist failure, see notes)"
+  },
+  {
+   "n": 5,
+   "at": "2026-12-05T07:28:31.030Z",
+   "chain": "ethereum",
+   "token": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+   "handle": "chainlink",
+   "verdict": "LIST",
+   "mean_score": 90,
+   "scores": {
+    "contract_audit": 100,
+    "contributor_authenticity": 50,
+    "holder_concentration": 100,
+    "sanctions": 100,
+    "social_authenticity": 100
+   },
+   "score_notes": {
+    "contributor_authenticity": "unknown (summary-only record)",
+    "holder_concentration": "1,019,599 holders",
+    "social_authenticity": "summary-only record; per-check details unrecoverable"
+   },
+   "vetoes": [],
+   "run_ms": 33797,
+   "cost_test_usdc": null,
+   "settlement_tx": "b3fc0d5b0fa80bdf475f4c0e4f6f6a76f0038051dce0664eb65d223f8b63dd6e",
+   "settlement_ticket": "70vLMQ7T9QFs-QQPw-EuspVxpOrGilTg",
+   "x402_memo": "x402r:588734ee1097f033619356865f33bc2586cd0e587cfe0d93877c5ab7010f3c39",
+   "explorer_tx": "https://ccdexplorer.io/testnet/transaction/b3fc0d5b0fa80bdf475f4c0e4f6f6a76f0038051dce0664eb65d223f8b63dd6e",
+   "facilitator_verified": true,
+   "prepare": "4 of 5 for UTC 5 Dec",
+   "record_quality": "summary-only (full memo JSON unrecoverable; see notes and work/probe-memo-3-link-summary.json)"
+  },
+  {
+   "n": 6,
+   "at": "2026-12-05T07:31:57.436Z",
+   "chain": "ethereum",
+   "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+   "handle": "WrappedBTC",
+   "verdict": "LIST",
+   "mean_score": 100,
+   "scores": {
+    "contract_audit": null,
+    "contributor_authenticity": null,
+    "holder_concentration": 100,
+    "sanctions": null,
+    "social_authenticity": null
+   },
+   "score_notes": {
+    "contract_audit": "FAILED: Telegraph $5/day limit (TELEGRAPH_DAILY_LIMIT_USD)",
+    "holder_concentration": "211,177 holders",
+    "sanctions": "FAILED: Telegraph $5/day limit (TELEGRAPH_DAILY_LIMIT_USD)",
+    "contributor_authenticity": "FAILED: Telegraph $5/day limit (TELEGRAPH_DAILY_LIMIT_USD)",
+    "social_authenticity": "FAILED: Telegraph $5/day limit (TELEGRAPH_DAILY_LIMIT_USD)"
+   },
+   "vetoes": [],
+   "run_ms": 4677,
+   "cost_test_usdc": 0.01,
+   "settlement_tx": "2566d473c564a02179789457a8382fdf343feab82c2da8f52a4c2dd1a203803c",
+   "settlement_ticket": "ZvQJ5gY9hk9hC0q4AJ3RuRgwuvT6B5XB",
+   "x402_memo": null,
+   "explorer_tx": "https://ccdexplorer.io/testnet/transaction/2566d473c564a02179789457a8382fdf343feab82c2da8f52a4c2dd1a203803c",
+   "facilitator_verified": true,
+   "prepare": "5 of 5 for UTC 5 Dec",
+   "record_quality": "DEGRADED: only the holders check ran; the other 5 checks failed on the Telegraph $5/day limit. LIST verdict rests on holders only; do not cite as a clean LIST."
+  }
+ ],
+ "service": "https://accountable-listings-desk-production.up.railway.app"
+}
