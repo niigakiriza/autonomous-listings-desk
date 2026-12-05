@@ -38,6 +38,18 @@
       ]
     }
   ],
+  "services": [
+    {
+      "name": "x402",
+      "endpoint": "https://accountable-listings-desk-production.up.railway.app",
+      "payees": [
+        {
+          "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27",
+          "payTo": "3vnoVgNk65yhpMM811gwXf7AMzY8xF3CQqENK9j7k74doKALYJ"
+        }
+      ]
+    }
+  ],
   "capabilities": {
     "streaming": false,
     "pushNotifications": false,
