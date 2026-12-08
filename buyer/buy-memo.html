@@ -282,7 +282,7 @@ $("verifyBtn").addEventListener("click", () => {
     // signer from the signature object when the memo has no top-level signer.
     const sigObj = memo.signature;
     const sigHex = typeof sigObj === "string" ? sigObj : (sigObj?.signature ?? sigObj);
-    const recovered = window.ethers.verifyMessage(memo.memo_id, sigHex);
+    const recovered = window.ethers.verifyMessage(window.ethers.getBytes(memo.memo_id), sigHex);
     const expected = memo.signer ?? memo.signer_address ?? memo.address ?? sigObj?.signer ?? null;
     $("verifyLine").textContent = expected
       ? `Recovered signer: ${recovered}. Memo signer: ${expected}. ${recovered.toLowerCase() === expected.toLowerCase() ? "MATCH." : "MISMATCH, report it."}`
